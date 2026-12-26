@@ -3,7 +3,8 @@
 | 要查什么 | 入口 |
 | --- | --- |
 | 项目目标、构建命令和测试入口 | [项目说明](../README.md) |
-| 开发约束、规格审批与 TDD | [协作规则](../AGENTS.md) |
+| 开发约束、规格审批与 TDD | [工程约束](../AGENTS.md) |
+| 怎样指定一个任务、确认变更和检查交付证据 | [开发者与 AI 如何协作](development.md) |
 | 怎样把文档写得让读者看懂 | [文档写作示例](writing-guide.md) |
 | 系统分层、模块职责、关键决策和里程碑 | [架构总览](architecture/overview.md) |
 | 线程职责、跨线程交接、队列和延迟预算 | [线程模型](architecture/threading.md) |

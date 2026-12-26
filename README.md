@@ -12,6 +12,8 @@
 [AGENTS.md](AGENTS.md) 是强制约束：C++20 + CMake Presets/Ninja + CTest，SDD 规格先行，
 TDD 红绿重构，线程模型与延迟预算不得为功能让步。任何代码变更先满足该文件。
 
+与 AI 协作时，默认一次只做一个最小任务。怎样指定任务、哪些操作需要单独授权、交接时要看哪些证据，见[开发者与 AI 如何协作](docs/development.md)。
+
 ## 构建与验证
 
 ```bash
