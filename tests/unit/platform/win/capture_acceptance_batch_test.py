@@ -1,5 +1,6 @@
 """Require execution evidence when a CTest wrapper reports a successful batch."""
 # Thread: none
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -42,13 +43,21 @@ class CaptureAcceptanceBatch(unittest.TestCase):
                 return 0
 
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            executable = root / "build/windows-desktop/tests/integration/platform/win/platform_win_desktop_acceptance.exe"
+            root = Path(temporary) / "remote-desktop"
+            cache = Path(temporary) / "Cache"
+            relative = Path("windows-desktop/tests/integration/platform/win/platform_win_desktop_acceptance.exe")
+            stale = root / "build" / relative
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b"old in-tree binary")
+            executable = cache / "Build" / root.name / relative
             executable.parent.mkdir(parents=True)
             executable.write_bytes(b"test binary identity")
-            with patch.object(runner.subprocess, "Popen", FakeChild), patch("sys.stdout", io.StringIO()):
-                status = runner.run(root, "windows-desktop", "Pwh01And06", 1, 100, root / "results")
-            report = json.loads(next((root / "results").glob("*/result.json")).read_text())
+            results = cache / "TestResults" / root.name
+            with (patch.dict("os.environ", CACHE_ROOT=str(cache)),
+                  patch.object(runner.subprocess, "Popen", FakeChild), patch("sys.stdout", io.StringIO())):
+                status = runner.run(root, "windows-desktop", "Pwh01And06", 1, 100, results)
+            report = json.loads(next(results.glob("*/result.json")).read_text())
+            self.assertEqual(report["binary_sha256"], hashlib.sha256(b"test binary identity").hexdigest())
             return status, report
 
     def test_rejects_ctest_success_without_native_execution(self):

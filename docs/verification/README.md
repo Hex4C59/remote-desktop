@@ -2,6 +2,8 @@
 
 先按改动类型确定要核对的结果，再从下表选择相关用例。功能验收沿用各增量 `spec.md` 的编号，`tasks.md` 记录计划覆盖，实际命令和结果写入 `test-results/`。目标用例按任务用于记录基线、复现缺陷或确认红灯和绿灯。交付时按[工程约束](../../AGENTS.md#2-构建与验证commands-first)和任务要求运行回归，按[开发者与 AI 如何协作](../development.md)交接。
 
+本文与各增量中 `test-results/` 表示仓库外的证据根目录 `$CACHE_ROOT/TestResults/remote-desktop/`（本机 `E:\Cache\TestResults\remote-desktop\`）。历史记录按原相对路径查找；需要长期保留的原始证据另行归档。
+
 ## 按改动类型记录检查结果
 
 先看[怎样选择开发步骤](../../.agents/skills/sdd-loop/SKILL.md#第-0-步判断这次要改什么)，再记录本次实际做过的检查：

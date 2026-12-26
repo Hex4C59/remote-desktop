@@ -11,7 +11,9 @@
       "displayName": "Debug (Ninja)",
       "description": "默认验证回路：Ninja + Debug + C++20 + 测试开启。AGENTS.md 第 2 节引用的就是这一组。",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/debug",
+      "condition": { "type": "matches", "string": "$penv{CACHE_ROOT}", "regex": "^([A-Za-z]:[/\\\\]|/)" },
+      "binaryDir": "$penv{CACHE_ROOT}/Build/${sourceDirName}/${presetName}",
+      "environment": { "PYTHONDONTWRITEBYTECODE": "1" },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_STANDARD": "20",
@@ -29,7 +31,6 @@
       "displayName": "Release (Ninja)",
       "description": "验证 Release 下的降级行为：断言不 abort、只记计数。不用于性能结论。",
       "inherits": "debug",
-      "binaryDir": "${sourceDir}/build/release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -39,8 +40,13 @@
       "displayName": "Windows 交互桌面验收 (Ninja)",
       "description": "003 真机验收。运行前登录并解锁 Windows 桌面。",
       "inherits": "release",
-      "binaryDir": "${sourceDir}/build/windows-desktop",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "condition": {
+        "type": "allOf",
+        "conditions": [
+          { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+          { "type": "matches", "string": "$penv{CACHE_ROOT}", "regex": "^[A-Za-z]:[/\\\\]" }
+        ]
+      },
       "cacheVariables": { "RD_WINDOWS_DESKTOP_TESTING": "ON", "RD_WINDOWS_CAPTURE_DIAGNOSTICS": "OFF" }
     },
     {
@@ -48,8 +54,10 @@
       "displayName": "Windows 采集资源释放诊断 (Ninja)",
       "description": "003 PWH-08。独立构建，启用 SDK 调试层及资源命名。",
       "inherits": "windows-desktop",
-      "binaryDir": "${sourceDir}/build/windows-desktop-diagnostics",
-      "cacheVariables": { "RD_WINDOWS_CAPTURE_DIAGNOSTICS": "ON" }
+      "cacheVariables": {
+        "RD_WINDOWS_CAPTURE_DIAGNOSTICS": "ON",
+        "RD_TEST_RESULTS_DIR": { "type": "PATH", "value": "$penv{CACHE_ROOT}/TestResults/${sourceDirName}" }
+      }
     }
   ],
   "buildPresets": [

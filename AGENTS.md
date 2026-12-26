@@ -10,6 +10,8 @@
 
 ## 2. 构建与验证（Commands first）
 
+先在当前终端设置绝对路径 `CACHE_ROOT`（本机 PowerShell 执行 `. E:\env.ps1`，见 [构建与验证](README.md#构建与验证)）。预设输出到 `$CACHE_ROOT/Build/<工作树目录名>/<预设名>/`。文档和技能中的 `test-results/` 是 `$CACHE_ROOT/TestResults/<工作树目录名>/` 的简写，不在源码树内生成构建目录、依赖或测试证据。
+
 ```bash
 # 配置（必须用 CMake Presets，禁止裸 cmake）
 cmake --preset debug

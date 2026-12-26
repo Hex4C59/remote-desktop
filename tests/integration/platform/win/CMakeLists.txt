@@ -32,7 +32,7 @@ if(RD_WINDOWS_CAPTURE_DIAGNOSTICS)
       "${CMAKE_CURRENT_SOURCE_DIR}/run_capture_resources.py"
       --executable "$<TARGET_FILE:platform_win_desktop_acceptance>"
       --cdb "${RD_CDB_EXECUTABLE}"
-      --output-dir "${PROJECT_SOURCE_DIR}/test-results/platform-win/pwh08-runs")
+      --output-dir "${RD_TEST_RESULTS_DIR}/platform-win/pwh08-runs")
   set_tests_properties(integration.platform.win.Pwh08NativeResourcesReleased
     PROPERTIES LABELS "windows-capture-diagnostics" RUN_SERIAL TRUE TIMEOUT 240)
 endif()

@@ -4,6 +4,8 @@
 
 ## 构建并选择验收用例
 
+按[构建与验证](../../../../README.md#构建与验证)设置编译器和 `CACHE_ROOT`。下面的 Bash 示例使用主工作树 `remote-desktop`；本机 Git Bash 使用 `export CACHE_ROOT=E:/Cache`。配置、构建、运行时要使用同一个缓存根。
+
 ```bash
 cmake --preset windows-desktop
 cmake --build --preset windows-desktop -j
@@ -29,14 +31,14 @@ cmake --build --preset windows-desktop-diagnostics -j
 ctest --preset windows-desktop-diagnostics -R Pwh08 -V
 ```
 
-诊断配置单独存放于 `build/windows-desktop-diagnostics`。D3D11 调试层和 `rd.capture.*` 名称只在诊断构建初始化时启用。SDK 报告分别检查基线、在用及销毁作用域后最多两秒的对象，缺少在用名称、诊断能力或销毁后仍残留均不能通过。生产析构不增加等待。
+诊断配置单独存放于 `$CACHE_ROOT/Build/remote-desktop/windows-desktop-diagnostics`。D3D11 调试层和 `rd.capture.*` 名称只在诊断构建初始化时启用。SDK 报告分别检查基线、在用及销毁作用域后最多两秒的对象，缺少在用名称、诊断能力或销毁后仍残留均不能通过。生产析构不增加等待。
 
 ## 对照私有内存
 
 启动独立进程运行各项对照。程序沿用 60 秒窗口负载，在初始化前、预热后、测试期间及释放后采样。采集窗口以禁止激活的方式变色，键鼠验收使用能获得焦点的窗口。对照依次运行仅观察桌面状态、绘制窗口、显示查询、采集器初始化、无像素探测和完整像素读回。`MemoryControlObserver` 不创建测试窗口或 D3D11 设备，仅推进原生桌面事件源；它使用两秒准备时间并记录随后 60 秒的私有内存。该诊断与 PWH-01 的 40 帧预热分别记录。其余对照输出包含进程私有提交、每个可读取的堆和窗口资源计数。分别在释放采集器、帧池和测试窗口后采样。目标进程 PID 可用于关联本机追踪，需要具备 Windows Performance Toolkit 所需权限。
 
 ```bash
-exe=build/windows-desktop/tests/integration/platform/win/platform_win_desktop_acceptance.exe
+exe="$CACHE_ROOT/Build/remote-desktop/windows-desktop/tests/integration/platform/win/platform_win_desktop_acceptance.exe"
 "$exe" --gtest_filter=MemoryDiagnostics.ReportsProcessHeapAndConsistentTotals
 "$exe" --gtest_filter=DesktopAcceptance.MemoryControlObserver
 "$exe" --gtest_filter=DesktopAcceptance.MemoryControlPaint
@@ -53,8 +55,9 @@ exe=build/windows-desktop/tests/integration/platform/win/platform_win_desktop_ac
 可用测试启动器预先登记三个进程的次序及二进制 SHA，再串行调用上述 CTest 命令。每轮结果写入独立时间目录；其中一次失败就使整个批次失败，后续结果不会覆盖它。窗口由测试程序在预热前自行定位，启动器不操作窗口句柄。测试程序在运行前以会话内命名互斥量拒绝并发桌面验收。
 
 ```bash
-python tests/integration/platform/win/run_capture_acceptance.py --output-dir test-results/platform-win/pwh01-batches
-python tests/integration/platform/win/run_capture_acceptance.py --test Pwh07 --runs 1 --timeout 680 --output-dir test-results/platform-win/pwh07-runs
+evidence="$CACHE_ROOT/TestResults/remote-desktop/platform-win"
+python tests/integration/platform/win/run_capture_acceptance.py --output-dir "$evidence/pwh01-batches"
+python tests/integration/platform/win/run_capture_acceptance.py --test Pwh07 --runs 1 --timeout 680 --output-dir "$evidence/pwh07-runs"
 ```
 
 资源报告解析的自动用例包含从真实报告派生的记录，以及明确标注的合成 duplication 行。合成行只验证解析规则，不能作为 SDK 已报告该对象的证据；真实报告缺少任一项目名称仍必须失败。诊断在资源创建前启用线程追踪，SDK 报告包含内部引用，避免把外部引用释放误当成 GPU 资源已释放。

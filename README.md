@@ -3,9 +3,17 @@
 跨平台 C++ 远程桌面：被控端捕获屏幕并注入输入，控制端渲染画面并发送控制事件。
 目标低延迟、高帧率、输入跟手。
 
-**当前处于设计阶段，只有构建与测试回路可用。** 仓库还没有业务实现：`src/` 只有一个空的接口库，
-`tests/` 只有回路自检。`cmake --preset debug`、`cmake --build --preset debug`、
-`ctest --preset debug` 三条命令已实际跑通，见 `test-results/build/verification-loop.log`。
+## 当前进度
+
+**默认分支是重写中的工程，尚未交付完整的远程桌面应用。**
+Windows 平台已有 [DXGI Desktop Duplication 桌面采集](src/platform/win/desktop_duplication_win.cpp)
+和 [SendInput 键鼠输入注入](src/platform/win/input_inject_win.cpp)的实现，
+但这不等于已打通配对、桌面传输与 Android 远控。各模块的实现与验收状态见
+[开发增量](docs/increments/README.md)和 [Windows 平台适配任务](docs/increments/003-platform-win/tasks.md)。
+
+若要查阅此前基于 libwebrtc 的 Windows → Android 局域网原型，请打开
+[M0 原型归档 `archive/m0-prototype`](https://github.com/Hex4C59/remote-desktop/tree/archive/m0-prototype)。
+该快照保留旧版桌面采集、配对、视频传输和输入控制代码，不代表当前默认分支的能力或验收状态。
 
 ## 约束总纲
 
@@ -15,6 +23,24 @@ TDD 红绿重构，线程模型与延迟预算不得为功能让步。任何代�
 与 AI 协作时，默认一次只做一个最小任务。怎样指定任务、哪些操作需要单独授权、交接时要看哪些证据，见[开发者与 AI 如何协作](docs/development.md)。
 
 ## 构建与验证
+
+先将 `CACHE_ROOT` 设为仓库外的绝对路径。预设按工作树和配置分开写入
+`$CACHE_ROOT/Build/<工作树目录名>/<预设名>/`。文档中的 `test-results/` 指
+`$CACHE_ROOT/TestResults/<工作树目录名>/`，不在源码目录中生成。
+
+本机在 Visual Studio x64 开发者 PowerShell 中进入仓库根目录。使用 Windows SDK 和
+MSYS2 的 Clang，避免继承本机已失效的 LLVM 路径。下面的离线配置要求本地已有 GoogleTest v1.18.0：
+
+```powershell
+. E:\env.ps1
+$env:CC = 'clang-cl.exe --target=x86_64-pc-windows-msvc'
+$env:CXX = $env:CC
+cmake --preset debug -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=E:/Cache/Packages/remote-desktop/googletest-1.18.0
+cmake --build --preset debug -j 6
+ctest --preset debug --output-on-failure
+```
+
+其他环境配置好编译器和 `CACHE_ROOT` 后，可直接用以下命令联网获取依赖、构建和测试：
 
 ```bash
 cmake --preset debug          # 配置：Ninja + Debug + C++20 + BUILD_TESTING

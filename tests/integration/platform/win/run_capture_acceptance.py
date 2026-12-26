@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime
 from hashlib import file_digest
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -57,9 +58,13 @@ def native_capture_completed(raw, expression):
 
 
 def run(root, preset, expression, runs, timeout, output_dir):
+    cache = Path(os.environ.get("CACHE_ROOT", ""))
+    if not cache.is_absolute():
+        raise ValueError("Set CACHE_ROOT to an absolute path before running CMake and this batch")
+    build = cache / "Build" / root.name / preset
+    executable = build / "tests/integration/platform/win/platform_win_desktop_acceptance.exe"
     directory = output_dir / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     directory.mkdir(parents=True, exist_ok=False)
-    executable = root / f"build/{preset}/tests/integration/platform/win/platform_win_desktop_acceptance.exe"
     command = [shutil.which("ctest") or "ctest", "--preset", preset, "-R", expression, "-V"]
     metadata = {"command": command, "binary_sha256": sha256(executable),
                 "rule": "003-approved-2026-11-27-64KiB-final-256KiB-sampled",
